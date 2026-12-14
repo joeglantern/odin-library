@@ -23,7 +23,7 @@ function look({ title, author, pages }) {
     "--cloth": CLOTHS[hash % CLOTHS.length],
     "--width": `${width}%`,
     "--shift": `${hash % (101 - width)}%`,
-    "--thick": `${(4 + Math.min(pages, 1200) * 0.005).toFixed(2)}rem`,
+    "--thick": `${(5.5 + Math.min(pages, 1200) * 0.005).toFixed(2)}rem`,
   };
 }
 
@@ -42,15 +42,15 @@ function makeBook(book) {
 
   const title = make("h3", book.title);
   title.id = `title-${book.id}`;
-  const details = make("p", `${book.author}, `);
-  details.append(make("span", book.pages === 1 ? "1 page" : `${book.pages} pages`, "pages"));
   const words = make("div", "", "words");
-  words.append(title, details);
+  words.append(title, make("p", book.author, "author"), make("p", book.pages === 1 ? "1 page" : `${book.pages} pages`));
 
   const actions = make("div", "", "actions");
+  const remove = makeButton("Remove", "remove", title.id);
+  remove.className = "remove";
   actions.append(
-    makeButton(book.read ? "Not read yet" : "I’ve read it", "move", title.id),
-    makeButton("Remove", "remove", title.id),
+    makeButton(book.read ? "Mark as unread" : "Mark as read", "move", title.id),
+    remove,
   );
   item.append(words, actions);
   return item;

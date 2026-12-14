@@ -17,7 +17,7 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--wall);
-  font: 1rem/1.5 "Atkinson Hyperlegible", sans-serif;
+  font: 1rem/1.5 "Libre Franklin", sans-serif;
 }
 
 main {
@@ -57,6 +57,7 @@ h2 {
 }
 
 .pile {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -90,7 +91,7 @@ h2 {
   align-items: center;
   gap: 0.5rem 1rem;
   width: var(--width, 100%);
-  min-height: var(--thick, 5rem);
+  min-height: var(--thick, 5.5rem);
   margin-left: var(--shift, 0);
   padding: 0.5rem 0.75rem 0.5rem 1.25rem;
   color: #ffffff;
@@ -101,10 +102,6 @@ h2 {
 
 .book + .book {
   margin-top: -2px;
-}
-
-.pages {
-  white-space: nowrap;
 }
 
 .book h3 {
@@ -142,13 +139,23 @@ button {
   background: #ffffff;
   border: 2px solid var(--ink);
   border-radius: 3px;
-  font: 700 1rem/1.25 "Atkinson Hyperlegible", sans-serif;
+  font: 700 1rem/1.25 "Libre Franklin", sans-serif;
   cursor: pointer;
 }
 
 .actions button {
   padding-inline: 0.75rem;
   font-size: 0.9375rem;
+}
+
+/* Removing is rare, so it stays quieter than moving a book. */
+.actions .remove {
+  color: inherit;
+  background: none;
+  border-color: transparent;
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .main-button {
@@ -167,6 +174,11 @@ button:active {
 
   .main-button:hover {
     background: #17473b;
+  }
+
+  .actions .remove:hover {
+    background: none;
+    border-color: currentColor;
   }
 }
 
@@ -197,6 +209,7 @@ input:focus-visible {
 
 .note {
   margin: 1rem 0 0;
+  text-wrap: balance;
   color: var(--quiet);
 }
 
@@ -275,15 +288,56 @@ dialog::backdrop {
 @media (max-width: 800px) {
   .piles {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
+    gap: 2.5rem;
+  }
+
+  /* One pile above the other: each name goes on top of its own books, and the shelf is left bare. */
+  .edge {
+    order: 0;
+    padding: 0 0 0.5rem;
+    background: none;
+    border: 0;
   }
 
   .books,
-  .edge {
+  .none {
     padding-inline: 0.75rem;
+    border-bottom: 0.875rem solid var(--table);
+    box-shadow: inset 0 -4px 0 var(--ink);
+  }
+
+  .books {
+    padding-bottom: 2px;
   }
 
   main {
     padding-top: 1.5rem;
+  }
+}
+
+/* In a narrow pile the buttons go under the words and the page count moves up beside the title. */
+@container (max-width: 33.5rem) {
+  .book {
+    align-content: center;
+    min-height: calc(var(--thick, 5.5rem) + 1.75rem);
+  }
+
+  .words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 0.75rem;
+    flex-basis: 100%;
+  }
+
+  .words .author {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+/* Titles take two lines here, so every book grows to keep the thick ones thickest. */
+@container (max-width: 21rem) {
+  .book {
+    min-height: calc(var(--thick, 5.5rem) + 3rem);
   }
 }

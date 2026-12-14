@@ -70,7 +70,9 @@ function makeBook(book) {
 function showBooks() {
   for (const [name, pile] of Object.entries(piles)) {
     const books = myLibrary.filter((book) => book.read === (name === "read")).reverse();
-    pile.querySelector(".count").textContent = books.length === 1 ? "1 book" : `${books.length} books`;
+    const count = pile.querySelector(".count");
+    count.textContent = books.length === 1 ? "1 book" : `${books.length} books`;
+    count.hidden = books.length === 0;
     pile.querySelector(".none").hidden = books.length > 0;
     const list = pile.querySelector(".books");
     list.hidden = books.length === 0;

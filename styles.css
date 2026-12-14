@@ -91,7 +91,7 @@ h2 {
   align-items: center;
   gap: 0.5rem 1rem;
   width: var(--width, 100%);
-  min-height: var(--thick, 5.5rem);
+  min-height: var(--thick, 5.6rem);
   margin-left: var(--shift, 0);
   padding: 0.5rem 0.75rem 0.5rem 1.25rem;
   color: #ffffff;
@@ -127,9 +127,36 @@ h2 {
 }
 
 .none {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1.5rem;
+  min-height: 15rem;
+  padding: 1.25rem 1.25rem 0;
+}
+
+/* The lamp and the mug stand on the shelf until books take their place. */
+.none svg {
+  flex: none;
+  width: 10.5rem;
+}
+
+#read .none svg {
+  width: 11.5rem;
+}
+
+.none div {
+  flex: 1 1 11rem;
+  padding-bottom: 1.25rem;
+}
+
+.none p {
   margin: 0;
-  padding: 1.25rem;
   color: var(--quiet);
+}
+
+.none button {
+  margin-top: 0.75rem;
 }
 
 button {
@@ -205,12 +232,6 @@ input:focus-visible {
 .below p {
   margin: 0;
   overflow-wrap: anywhere;
-}
-
-.note {
-  margin: 1rem 0 0;
-  text-wrap: balance;
-  color: var(--quiet);
 }
 
 /* Add a book */
@@ -294,7 +315,7 @@ dialog::backdrop {
   /* One pile above the other: each name goes on top of its own books, and the shelf is left bare. */
   .edge {
     order: 0;
-    padding: 0 0 0.5rem;
+    padding: 0 0 0.875rem;
     background: none;
     border: 0;
   }
@@ -310,6 +331,23 @@ dialog::backdrop {
     padding-bottom: 2px;
   }
 
+  .none {
+    min-height: 0;
+    padding-bottom: 2px;
+  }
+
+  .none svg {
+    width: 8.5rem;
+  }
+
+  #read .none svg {
+    width: 9rem;
+  }
+
+  .none div {
+    flex-basis: 9rem;
+  }
+
   main {
     padding-top: 1.5rem;
   }
@@ -319,7 +357,7 @@ dialog::backdrop {
 @container (max-width: 33.5rem) {
   .book {
     align-content: center;
-    min-height: calc(var(--thick, 5.5rem) + 1.75rem);
+    min-height: calc(var(--thick, 5.6rem) + 1.75rem);
   }
 
   .words {
@@ -338,6 +376,6 @@ dialog::backdrop {
 /* Titles take two lines here, so every book grows to keep the thick ones thickest. */
 @container (max-width: 21rem) {
   .book {
-    min-height: calc(var(--thick, 5.5rem) + 3rem);
+    min-height: calc(var(--thick, 5.6rem) + 3rem);
   }
 }

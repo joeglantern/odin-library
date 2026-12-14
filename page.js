@@ -1,7 +1,16 @@
 const CLOTHS = ["#1f5c4d", "#8a2f3b", "#9a4510", "#5b3a78", "#2f5d73", "#655411"];
 
+const PROBLEMS = {
+  blocked: "This browser won’t let the page save. Your books will be gone when you close it.",
+  damaged: "Some saved books were damaged and couldn’t be read. A copy of the old data is kept in this browser.",
+  "damaged-no-copy": "Some saved books were damaged and couldn’t be read.",
+};
+
+const store = () => window.localStorage;
 const piles = { unread: document.getElementById("unread"), read: document.getElementById("read") };
 const message = document.getElementById("message");
+const newBook = document.getElementById("new-book");
+const firstBook = document.getElementById("first-book");
 const undo = document.getElementById("undo");
 const dialog = document.getElementById("add");
 const form = dialog.querySelector("form");
@@ -15,15 +24,17 @@ function make(tag, text, className) {
 }
 
 // The same book always gets the same cloth and the same place in the pile.
+// Widths and places move in steps of 3%, so two edges are either level or clearly apart.
 function look({ title, author, pages }) {
   let hash = 7;
   for (const letter of title + author) hash = (hash * 31 + letter.codePointAt(0)) % 99991;
-  const width = 92 + (hash % 7);
+  const width = 91 + (hash % 3) * 3;
+  const places = (100 - width) / 3 + 1;
   return {
     "--cloth": CLOTHS[hash % CLOTHS.length],
     "--width": `${width}%`,
-    "--shift": `${hash % (101 - width)}%`,
-    "--thick": `${(5.5 + Math.min(pages, 1200) * 0.005).toFixed(2)}rem`,
+    "--shift": `${(Math.floor(hash / 3) % places) * 3}%`,
+    "--thick": `${(2.6 + Math.min(pages, 900) * 0.0145).toFixed(2)}rem`,
   };
 }
 
@@ -65,15 +76,21 @@ function showBooks() {
     list.hidden = books.length === 0;
     list.replaceChildren(...books.map(makeBook));
   }
+  // With no books at all, the button stands on the empty shelf instead of at the top.
+  newBook.hidden = myLibrary.length === 0;
+  firstBook.hidden = myLibrary.length > 0;
 }
 
 const positions = () =>
   new Map([...document.querySelectorAll(".book")].map((item) => [item.dataset.id, item.getBoundingClientRect()]));
 
-// Changes the library, redraws it, then slides each book from where it was.
+// Changes the library, saves and redraws it, then slides each book from where it was.
 function update(change) {
   const before = positions();
   change();
+  if (!saveBooks(store, myLibrary)) {
+    message.textContent += " It couldn’t be saved, so it will be gone when you close this page.";
+  }
   showBooks();
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   for (const item of document.querySelectorAll(".book")) {
@@ -122,8 +139,10 @@ document.querySelector(".piles").addEventListener("click", (event) => {
 
 undo.addEventListener("click", () => {
   const { book } = lastRemoved;
-  update(() => putBack(lastRemoved));
-  say(`${book.title} is back.`);
+  update(() => {
+    putBack(lastRemoved);
+    say(`${book.title} is back.`);
+  });
   focusBook(book.id);
 });
 
@@ -141,7 +160,7 @@ function showErrors(errors) {
 
 const typed = () => Object.fromEntries(["title", "author", "pages"].map((name) => [name, form.elements[name].value]));
 
-document.getElementById("new-book").addEventListener("click", () => dialog.showModal());
+for (const button of [newBook, firstBook]) button.addEventListener("click", () => dialog.showModal());
 
 document.getElementById("cancel").addEventListener("click", () => {
   form.reset();
@@ -172,15 +191,33 @@ form.addEventListener("submit", (event) => {
   dialog.close();
   update(() => {
     book = addBookToLibrary(values.title, values.author, values.pages, read);
+    say(`Added ${book.title}.`);
   });
-  say(`Added ${book.title}.`);
   focusBook(book.id);
 });
 
-// Page counts vary by edition.
-addBookToLibrary("The Hobbit", "J.R.R. Tolkien", 295);
-addBookToLibrary("Half of a Yellow Sun", "Chimamanda Ngozi Adichie", 433);
-addBookToLibrary("Dune", "Frank Herbert", 612);
-addBookToLibrary("Things Fall Apart", "Chinua Achebe", 209, true);
-addBookToLibrary("A Grain of Wheat", "Ngũgĩ wa Thiong’o", 247, true);
-showBooks();
+/* Opening the page */
+function fill(books) {
+  myLibrary.length = 0;
+  for (const { title, author, pages, read } of books) addBookToLibrary(title, author, pages, read);
+  showBooks();
+}
+
+// For a first visit. Page counts vary by edition.
+const EXAMPLES = [
+  { title: "The Hobbit", author: "J.R.R. Tolkien", pages: 295, read: false },
+  { title: "Half of a Yellow Sun", author: "Chimamanda Ngozi Adichie", pages: 433, read: false },
+  { title: "Dune", author: "Frank Herbert", pages: 612, read: false },
+  { title: "Things Fall Apart", author: "Chinua Achebe", pages: 209, read: true },
+  { title: "A Grain of Wheat", author: "Ngũgĩ wa Thiong’o", pages: 247, read: true },
+];
+
+const { books, problem } = loadBooks(store);
+fill(books ?? EXAMPLES);
+if (problem) say(PROBLEMS[problem]);
+
+window.addEventListener("storage", (event) => {
+  if (event.key !== KEY && event.key !== null) return;
+  fill(loadBooks(store).books ?? EXAMPLES);
+  say("Your books changed in another tab. This page now matches.");
+});

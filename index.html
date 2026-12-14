@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
+    <title>My books</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Besley:wght@700&amp;display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <script src="library.js" defer></script>
+    <script src="page.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <div class="top">
+        <h1>My books</h1>
+        <button class="main-button" id="new-book" type="button">Add a book</button>
+      </div>
+      <div class="piles">
+        <section class="pile" id="unread" aria-labelledby="unread-title">
+          <div class="edge"><h2 id="unread-title">To read</h2><p class="count"></p></div>
+          <p class="none">Nothing waiting. Add a book to start a pile.</p>
+          <ul class="books"></ul>
+        </section>
+        <section class="pile" id="read" aria-labelledby="read-title">
+          <div class="edge"><h2 id="read-title">Read</h2><p class="count"></p></div>
+          <p class="none">Books you finish will land here.</p>
+          <ul class="books"></ul>
+        </section>
+      </div>
+      <div class="below">
+        <p id="message" role="status"></p>
+        <button id="undo" type="button" hidden>Undo</button>
+      </div>
+      <p class="note">This page forgets your changes when you reload it.</p>
+    </main>
+
+    <dialog id="add" aria-labelledby="add-title">
+      <h2 id="add-title">Add a book</h2>
+      <form method="post" novalidate>
+        <div class="field">
+          <label for="title">Title</label>
+          <input id="title" name="title" type="text" maxlength="150" autocomplete="off" aria-describedby="title-error">
+          <p class="error" id="title-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="author">Author</label>
+          <input id="author" name="author" type="text" maxlength="100" autocomplete="off" aria-describedby="author-error">
+          <p class="error" id="author-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="pages">Pages</label>
+          <input id="pages" name="pages" type="text" inputmode="numeric" maxlength="10" autocomplete="off" aria-describedby="pages-error">
+          <p class="error" id="pages-error" hidden></p>
+        </div>
+        <label class="tick"><input name="read" type="checkbox"> I’ve read it</label>
+        <div class="end">
+          <button class="main-button" type="submit">Add it</button>
+          <button id="cancel" type="button">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
